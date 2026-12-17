@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Aura | Menu Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --menu-cream: #edf2f6;
+      --menu-beige: #dde6ee;
+      --menu-sand: #cddae5;
+      --menu-terracotta: #385373;
+      --menu-orange: #5e84a3;
+      --menu-burnt: #24364d;
+      --menu-gold: #8aaec7;
+      --menu-espresso: #1a2430;
+      --menu-ink: #1a2430;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--menu-ink);
+      background-color: var(--menu-cream);
+      background-image:
+        radial-gradient(circle at 0% 0%, rgba(138, 174, 199, 0.24), transparent 36rem),
+        radial-gradient(circle at 100% 18%, rgba(197, 220, 240, 0.26), transparent 32rem),
+        radial-gradient(circle at 50% 100%, rgba(56, 83, 115, 0.14), transparent 38rem),
+        linear-gradient(180deg, #f6f8fa 0%, #edf2f6 52%, #dde6ee 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      background-image:
+        radial-gradient(rgba(56, 83, 115, 0.26) 0.65px, transparent 0.65px),
+        radial-gradient(rgba(138, 174, 199, 0.3) 0.65px, #f6f8fa 0.65px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent 88%);
+      z-index: -1;
+    }
+
+    h1, h2, h3, .font-serif {
+      font-family: 'Playfair Display', serif;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #dde6ee;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #5e84a3, #24364d);
+      border-radius: 999px;
+    }
+
+    .royal-header {
+      background: linear-gradient(125deg, #0f1722 0%, #192739 48%, #24364d 84%, #385373 100%);
+      border-bottom: 1.5px solid rgba(197, 220, 240, 0.35);
+      box-shadow: 0 10px 30px rgba(15, 23, 34, 0.28), inset 0 -1px 0 rgba(212, 230, 245, 0.18);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .brand-crest {
+      background: linear-gradient(135deg, #8aaec7 0%, #385373 55%, #162233 100%);
+      border: 1.5px solid #d4e6f5;
+      box-shadow: 0 6px 18px rgba(56, 83, 115, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.55);
+    }
+
+    .royal-card {
+      background: linear-gradient(180deg, rgba(248, 251, 253, 0.96) 0%, rgba(237, 242, 246, 0.92) 100%);
+      border: 1.5px solid rgba(138, 174, 199, 0.48);
+      border-radius: 24px;
+      box-shadow: 0 14px 34px rgba(22, 34, 51, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .royal-item-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.98), rgba(241, 246, 250, 0.92));
+      border: 1px solid rgba(138, 174, 199, 0.45);
+      border-radius: 18px;
+      box-shadow: 0 4px 14px rgba(22, 34, 51, 0.05);
+      transition: all 0.22s ease;
+    }
+
+    .royal-item-card:hover {
+      border-color: rgba(56, 83, 115, 0.6);
+      box-shadow: 0 10px 24px rgba(36, 54, 77, 0.12);
+    }
+
+    .royal-item-card.item-disabled {
+      background: linear-gradient(155deg, rgba(254, 242, 242, 0.96), rgba(254, 226, 226, 0.85));
+      border-color: rgba(220, 38, 38, 0.35);
+    }
+
+    .royal-input {
+      background: #ffffff;
+      border: 1px solid #c6d5e3;
+      border-radius: 12px;
+      color: var(--menu-espresso);
+      transition: all 0.2s ease;
+    }
+
+    .royal-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--menu-terracotta);
+      box-shadow: 0 0 0 3px rgba(138, 174, 199, 0.24);
+    }
+
+    .royal-btn-primary {
+      background: linear-gradient(135deg, #385373 0%, #162233 100%);
+      color: #f6f9fc;
+      border: 1px solid rgba(197, 220, 240, 0.45);
+      box-shadow: 0 8px 20px rgba(22, 34, 51, 0.28);
+      transition: all 0.2s ease;
+    }
+
+    .royal-btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .royal-btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .royal-btn-emerald {
+      background: linear-gradient(135deg, #2e7d67 0%, #1f5c4b 100%);
+      color: #ffffff;
+      border: 1px solid rgba(187, 247, 208, 0.45);
+      box-shadow: 0 8px 20px rgba(31, 92, 75, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .royal-btn-emerald:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="text-[#1a2430] min-h-screen flex flex-col selection:bg-[#c5dcf0]">
+
+<header class="royal-header text-[#f6f9fc] sticky top-0 z-40">
+  <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="brand-crest w-11 h-11 rounded-full flex items-center justify-center font-serif text-lg font-bold text-white shrink-0">A</div>
+      <div class="min-w-0">
+        <h1 class="text-xl md:text-2xl font-bold tracking-wide text-[#f6f9fc] truncate">Menu Admin Panel</h1>
+        <p class="text-xs text-[#c5dcf0] truncate">Aura • Add, remove, edit, or turn menu items on/off</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <a href="/kds.html" class="bg-white/10 hover:bg-white/20 border border-[#c5dcf0]/40 text-[#d4e6f5] px-3.5 py-2 rounded-full text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-display text-[#8aaec7]"></i>
+        <span>Back to KDS</span>
+      </a>
+      <a href="/" target="_blank" class="royal-btn-primary px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+        <i class="fa-solid fa-utensils"></i>
+        <span>Customer Menu</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="flex-1 max-w-5xl w-full mx-auto p-4 md:p-8 pb-16">
+
+  <section id="login" class="royal-card p-6 sm:p-8 max-w-md mx-auto mt-6 sm:mt-10 text-center">
+    <div class="w-14 h-14 rounded-full bg-gradient-to-br from-[#dceaf5] to-[#b4cfe5] border border-[#385373]/30 text-[#24364d] flex items-center justify-center mx-auto mb-4 text-xl shadow-inner">
+      <i class="fa-solid fa-key"></i>
+    </div>
+    <h2 class="text-2xl font-bold font-serif text-[#1a2430] mb-1">Admin Access</h2>
+    <p class="text-xs text-[#516274] mb-5">Enter administrator password to manage Aura menu</p>
+    <input id="password" type="password" placeholder="Admin password" onkeydown="if(event.key==='Enter')login()" class="royal-input w-full p-3.5 mb-4 text-sm font-medium">
+    <button onclick="login()" class="royal-btn-primary w-full font-bold rounded-xl p-3.5 text-sm tracking-wide flex items-center justify-center gap-2">
+      <i class="fa-solid fa-unlock-keyhole"></i>
+      <span>Login to Menu Manager</span>
+    </button>
+  </section>
+
+  <section id="panel" class="hidden">
+    <div class="royal-card p-4 sm:p-5 mb-6 flex flex-wrap justify-between items-center gap-3">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold font-serif text-[#24364d] flex items-center gap-2">
+          <span class="text-[#5e84a3]">✦</span> Current Menu
+        </h2>
+        <p class="text-xs text-[#516274] mt-0.5">Changes auto-save immediately to the live customer menu</p>
+      </div>
+      <button onclick="addItem()" class="royal-btn-emerald px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2">
+        <i class="fa-solid fa-plus"></i>
+        <span>Add Item</span>
+      </button>
+    </div>
+
+    <div id="menu" class="space-y-6"></div>
+  </section>
+
+</main>
+
+<footer class="bg-[#0f1722] text-[#b8cde0] py-5 px-4 text-center text-xs border-t border-[#8aaec7]/35">
+  <p class="font-serif text-[#d4e6f5] text-sm">Aura • Kitchen &amp; Menu Management</p>
+</footer>
+
+<script>
+let menu = [];
+const ADMIN_PASSWORD = 'madhuu';
+
+function login() {
+  if (document.getElementById('password').value !== ADMIN_PASSWORD) return alert('Wrong password');
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('panel').classList.remove('hidden');
+  load();
+}
+
+async function load() {
+  const r = await fetch('/api/menu', { cache: 'no-store' });
+  if (!r.ok) throw new Error('Could not load menu');
+  menu = await r.json();
+  render();
+}
+
+function esc(v) {
+  return String(v || '').replace(/[&<>\"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[x]));
+}
+
+function uploadImage(ci, ii, input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    alert('Image size should be under 2MB.');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    menu[ci].items[ii].image = e.target.result;
+    render();
+    save();
+  };
+  reader.readAsDataURL(file);
+}
+
+function render() {
+  document.getElementById('menu').innerHTML = menu.map((cat, ci) => `
+    <section class="royal-card p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-[#c6d5e3]">
+        <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+          <span class="text-[#385373] text-sm">✦</span>
+          <input value="${esc(cat.category)}" onchange="menu[${ci}].category=this.value;save()" class="font-serif font-bold text-lg sm:text-xl text-[#24364d] bg-transparent border-b-2 border-transparent focus:border-[#385373] focus:outline-none flex-1 py-0.5 transition">
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#dde6ee] text-[#24364d]">${cat.items.length} Items</span>
+          <button onclick="removeCategory(${ci})" class="text-xs font-semibold text-red-700 hover:text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>Remove category</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-3.5">
+        ${cat.items.map((item, ii) => `
+          <div class="royal-item-card p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-[1.2fr_110px_1.5fr_auto] gap-3 items-center ${item.available === false ? 'item-disabled' : ''}">
+            <div>
+              <label class="block text-[10px] uppercase font-bold text-[#516274] mb-1">Dish Name</label>
+              <input value="${esc(item.name)}" onchange="menu[${ci}].items[${ii}].name=this.value;save()" class="royal-input w-full p-2.5 text-sm font-bold" placeholder="Item Name">
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase font-bold text-[#516274] mb-1">Price (₹)</label>
+              <input type="number" value="${item.price}" onchange="menu[${ci}].items[${ii}].price=Number(this.value);save()" class="royal-input w-full p-2.5 text-sm font-bold text-[#385373]" placeholder="Price">
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase font-bold text-[#516274] mb-1">Description</label>
+              <input value="${esc(item.description || '')}" placeholder="Description" onchange="menu[${ci}].items[${ii}].description=this.value;save()" class="royal-input w-full p-2.5 text-sm">
+            </div>
+            <div class="flex items-center justify-end gap-2 md:pt-4">
+              <button onclick="toggle(${ci},${ii})" class="px-3 py-2 rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5 ${item.available === false ? 'bg-[#2e7d67] hover:bg-[#236351] text-white' : 'bg-[#dceaf5] hover:bg-[#c5dcf0] text-[#1a2430] border border-[#8aaec7]'}">
+                <i class="fa-solid ${item.available === false ? 'fa-eye' : 'fa-eye-slash'}"></i>
+                <span>${item.available === false ? 'Turn ON' : 'Turn OFF'}</span>
+              </button>
+              <button onclick="removeItem(${ci},${ii})" title="Delete Item" class="w-9 h-9 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 flex items-center justify-center transition font-bold">✕</button>
+            </div>
+
+            <div class="md:col-span-3 flex flex-col gap-1.5 pt-1 border-t border-[#dde6ee]">
+              <label class="text-[10px] uppercase font-bold text-[#516274] flex items-center gap-1.5">
+                <i class="fa-regular fa-image text-[#385373]"></i> Product Image (Upload File or URL)
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+                <input type="file" accept="image/*" onchange="uploadImage(${ci},${ii},this)" class="royal-input p-1.5 text-xs bg-[#edf2f6]/60 flex-1 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#385373] file:text-white hover:file:bg-[#24364d] cursor-pointer">
+                <input value="${esc(item.image || '')}" placeholder="Image URL (https://...)" onchange="menu[${ci}].items[${ii}].image=this.value.trim();save()" class="royal-input p-2 text-xs flex-1">
+              </div>
+            </div>
+
+            <div class="flex justify-start md:justify-end items-center pt-1 md:border-t md:border-[#dde6ee]">
+              ${item.image ? `<img src="${esc(item.image)}" onerror="this.style.display='none'" class="w-16 h-16 object-cover rounded-xl border-2 border-[#8aaec7]/60 shadow-sm" alt="${esc(item.name)} preview">` : `<div class="w-16 h-16 rounded-xl border border-dashed border-[#b6c8d8] bg-[#edf2f6]/60 flex items-center justify-center text-[10px] text-[#516274] font-medium text-center px-1">No Image</div>`}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <button onclick="newItem(${ci})" class="mt-4 inline-flex items-center gap-1.5 text-xs sm:text-sm text-[#24364d] hover:text-white bg-[#dceaf5] hover:bg-[#385373] border border-[#8aaec7] px-4 py-2 rounded-xl font-bold transition shadow-sm">
+        <i class="fa-solid fa-plus"></i>
+        <span>Add item to ${esc(cat.category)}</span>
+      </button>
+    </section>
+  `).join('');
+}
+
+async function toggle(ci, ii) {
+  const item = menu[ci]?.items[ii];
+  if (!item) return;
+  item.available = item.available !== true;
+  render();
+  await save();
+}
+
+function newItem(ci) {
+  const name = prompt('Item name');
+  if (!name) return;
+  const price = Number(prompt('Price', '0'));
+  menu[ci].items.push({ name, price: price || 0, description: '', image: '', available: true });
+  render();
+  save();
+}
+
+function addItem() {
+  const category = prompt('Category name');
+  if (!category) return;
+  const name = prompt('Item name');
+  if (!name) return;
+  const price = Number(prompt('Price', '0'));
+  menu.push({ category, subtitle: '', portion: '', items: [{ name, price: price || 0, description: '', image: '', available: true }] });
+  render();
+  save();
+}
+
+function removeItem(ci, ii) {
+  if (confirm('Remove this item?')) {
+    menu[ci].items.splice(ii, 1);
+    render();
+    save();
+  }
+}
+
+function removeCategory(ci) {
+  if (confirm('Remove this category and all its items?')) {
+    menu.splice(ci, 1);
+    render();
+    save();
+  }
+}
+
+async function save() {
+  try {
+    const r = await fetch('/api/menu', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(menu),
+      cache: 'no-store'
+    });
+    if (!r.ok) throw new Error('Could not save menu');
+    const result = await r.json();
+    menu = result.menu;
+    render();
+  } catch (e) {
+    alert('Could not save menu. Please try again.');
+    await load();
+  }
+}
+</script>
+</body>
+</html>

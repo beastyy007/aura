@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="title desc">
+  <title id="title">Mama Mia Artisan Kitchen</title>
+  <desc id="desc">Golden crown and initials on a burgundy circular crest</desc>
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="20%" r="90%">
+      <stop offset="0" stop-color="#f4d084"/>
+      <stop offset=".48" stop-color="#c98624"/>
+      <stop offset="1" stop-color="#6e1820"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#120b09" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <circle cx="100" cy="100" r="94" fill="#2c0e12"/>
+  <circle cx="100" cy="100" r="87" fill="url(#bg)" stroke="#f4d084" stroke-width="3" filter="url(#shadow)"/>
+  <path d="M55 72h90l-9-29-22 18-14-28-14 28-22-18z" fill="#fff3c4" stroke="#6e1820" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M57 78h86" stroke="#6e1820" stroke-width="7" stroke-linecap="round"/>
+  <text x="100" y="128" text-anchor="middle" font-family="Georgia,serif" font-size="49" font-weight="700" fill="#fffdf9" stroke="#6e1820" stroke-width="1">MM</text>
+  <path d="M53 151h94" stroke="#fff3c4" stroke-width="2" opacity=".85"/>
+  <text x="100" y="168" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="2" fill="#fff3c4">ARTISAN KITCHEN</text>
+</svg>

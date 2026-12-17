@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>KDS | Aura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="bg-[#0f1722] text-[#f6f9fc] min-h-screen p-6">
+    <div id="kds-login" class="fixed inset-0 z-50 flex items-center justify-center bg-[#0a1018] p-6">
+        <form onsubmit="unlockKds(event)" class="w-full max-w-sm rounded-2xl border border-[#385373] bg-[#162233] p-6 text-center shadow-2xl">
+            <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#8aaec7] text-2xl text-[#0f1722]">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h1 class="mb-1 text-xl font-bold text-[#d4e6f5]">Aura KDS Access</h1>
+            <p class="mb-5 text-sm text-[#9cb8d1]">Enter the kitchen password to continue.</p>
+            <input id="kds-password" type="password" autocomplete="current-password" required autofocus
+                class="mb-3 w-full rounded-xl border border-[#385373] bg-[#0f1722] px-4 py-3 text-center text-white outline-none focus:border-[#8aaec7] focus:ring-2 focus:ring-[#8aaec7]/30"
+                placeholder="Password">
+            <p id="kds-login-error" class="mb-3 hidden text-xs text-red-400">Incorrect password. Try again.</p>
+            <button type="submit" class="w-full rounded-xl bg-[#8aaec7] px-4 py-3 font-bold text-[#0f1722] transition hover:bg-[#c5dcf0]">Unlock KDS</button>
+        </form>
+    </div>
+
+    <div id="kds-app" class="hidden">
+    <!-- Table Calls Banner -->
+    <div id="table-calls-banner" class="hidden mb-4 bg-[#8aaec7]/15 border border-[#8aaec7]/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#8aaec7] text-[#0f1722] flex items-center justify-center font-bold text-lg animate-pulse">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-[#d4e6f5] text-sm">Table Call Alerts</h3>
+                <p id="table-calls-text" class="text-xs text-[#b8cde0]">Active table assistance requests</p>
+            </div>
+        </div>
+        <div id="table-calls-list" class="flex flex-wrap gap-2"></div>
+    </div>
+
+    <header class="mb-5 border-b border-[#24364d] pb-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-2xl font-bold font-serif text-[#d4e6f5]">Aura Kitchen Display System (KDS)</h1>
+                <p class="text-xs text-[#9cb8d1]">Live incoming orders from Aura tables</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span id="connection-status" class="rounded-full bg-[#162233] px-3 py-2 text-xs text-[#b8cde0]"><i class="fa-solid fa-circle mr-1 text-emerald-400"></i> Connected</span>
+                <button onclick="toggleFullscreen()" class="rounded-xl bg-[#1f334a] px-3 py-2 text-xs font-bold hover:bg-[#2a4563]"><i class="fa-solid fa-expand"></i> Full screen</button>
+                <button onclick="toggleSound()" id="sound-button" class="rounded-xl bg-[#1f334a] px-3 py-2 text-xs font-bold hover:bg-[#2a4563]"><i class="fa-solid fa-volume-high"></i> Sound on</button>
+                <button onclick="fetchOrders()" id="refresh-button" class="rounded-xl bg-[#8aaec7] px-4 py-2 text-xs font-bold text-[#0f1722] shadow hover:bg-[#c5dcf0]"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                <a href="/report.html" class="rounded-xl bg-[#2e7d67] px-4 py-2 text-xs font-bold text-white shadow hover:bg-[#38947b]"><i class="fa-solid fa-file-pdf"></i> Monthly report</a>
+                <button onclick="openManualOrderModal()" class="rounded-xl bg-[#385373] px-4 py-2 text-xs font-bold text-white shadow hover:bg-[#496b94]"><i class="fa-solid fa-plus"></i> Manual Order</button>
+            </div>
+        </div>
+        <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <input id="order-search" oninput="renderOrders()" type="search" placeholder="Search table, name, or order ID..." class="rounded-xl border border-[#2c435e] bg-[#162233] px-4 py-2.5 text-sm outline-none focus:border-[#8aaec7]">
+            <select id="status-filter" onchange="renderOrders()" class="rounded-xl border border-[#2c435e] bg-[#162233] px-4 py-2.5 text-sm outline-none focus:border-[#8aaec7]">
+                <option value="active">Active orders</option>
+                <option value="all">All orders</option>
+                <option value="Pending">New</option>
+                <option value="Preparing">Preparing</option>
+                <option value="Ready">Ready</option>
+                <option value="Completed">Completed</option>
+            </select>
+            <div class="flex items-center justify-between rounded-xl bg-[#162233] px-4 py-2.5 text-xs text-[#9cb8d1]">
+                <span><b id="active-count" class="text-[#c5dcf0]">0</b> active</span>
+                <span>Last update: <b id="last-updated" class="text-[#e2effa]">--</b></span>
+            </div>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-2 text-xs">
+            <span class="rounded-full bg-emerald-500/20 px-3 py-1 text-emerald-300">● Under 10 min</span>
+            <span class="rounded-full bg-sky-400/20 px-3 py-1 text-sky-200">● 10–20 min</span>
+            <span class="rounded-full bg-red-500/20 px-3 py-1 text-red-300">● Over 20 min</span>
+        </div>
+    </header>
+
+    <div id="connection-error" class="mb-4 hidden rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300"><i class="fa-solid fa-triangle-exclamation mr-2"></i>Connection lost. Retrying automatically...</div>
+    <div id="kds-orders" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"></div>
+    </div>
+
+    <script>
+        const KDS_PASSWORD = 'madhuu';
+        let currentOrders = [];
+        const gstRates = {};
+        let soundEnabled = true;
+        let lastOrderIds = new Set();
+        let audioContext;
+        const ACTIVE_STATUSES = ['Pending', 'Preparing', 'Preparing (Partial)', 'Ready'];
+
+        function unlockKds(event) {
+            event.preventDefault();
+            const input = document.getElementById('kds-password');
+            const error = document.getElementById('kds-login-error');
+            if (input.value !== KDS_PASSWORD) {
+                error.classList.remove('hidden');
+                input.value = '';
+                input.focus();
+                return;
+            }
+            document.getElementById('kds-login').classList.add('hidden');
+            document.getElementById('kds-app').classList.remove('hidden');
+            fetchOrders();
+            fetchCalls();
+            loadMenuAndPopulateItems();
+            setInterval(fetchOrders, 60000);
+            setInterval(fetchCalls, 10000);
+            setInterval(updateTimers, 1000);
+        }
+
+        let activeCalls = [];
+        async function fetchCalls() {
+            try {
+                const res = await fetch('/api/calls', { cache: 'no-store' });
+                if (!res.ok) return;
+                activeCalls = await res.json();
+                renderCallsBanner();
+            } catch (e) {
+                console.error('Failed to fetch calls', e);
+            }
+        }
+
+        function renderCallsBanner() {
+            const banner = document.getElementById('table-calls-banner');
+            const listContainer = document.getElementById('table-calls-list');
+            const textEl = document.getElementById('table-calls-text');
+            if (!activeCalls || activeCalls.length === 0) {
+                banner.classList.add('hidden');
+                return;
+            }
+            banner.classList.remove('hidden');
+            textEl.textContent = `${activeCalls.length} table call(s) pending attention`;
+            listContainer.innerHTML = activeCalls.map(c => `
+                <div class="bg-[#0f1722] border border-[#8aaec7]/80 rounded-xl px-3 py-2 flex items-center gap-3 shadow">
+                    <div>
+                        <p class="text-xs font-bold text-[#c5dcf0]">${String(c.table).toLowerCase().includes('pickup') ? c.table : 'Table #' + c.table} <span class="text-[10px] text-[#9cb8d1]">(${formatTimestamp(c.timestamp)})</span></p>
+                        <p class="text-xs text-[#e2effa]"><i class="fa-solid fa-circle-exclamation text-[#8aaec7] mr-1"></i>${safe(c.reason)}</p>
+                    </div>
+                    <button onclick="resolveCall('${safe(c.id)}')" class="bg-[#8aaec7] hover:bg-[#c5dcf0] text-[#0f1722] px-2.5 py-1 rounded-lg text-xs font-bold transition">Resolve</button>
+                </div>
+            `).join('');
+        }
+
+        async function resolveCall(id) {
+            try {
+                await fetch(`/api/calls/${id}`, { method: 'DELETE' });
+                fetchCalls();
+            } catch (e) {
+                console.error('Failed to resolve call', e);
+            }
+        }
+
+        function setConnection(ok) {
+            const badge = document.getElementById('connection-status');
+            document.getElementById('connection-error').classList.toggle('hidden', ok);
+            badge.innerHTML = ok ? '<i class="fa-solid fa-circle mr-1 text-emerald-400"></i> Connected' : '<i class="fa-solid fa-circle mr-1 text-red-400"></i> Offline';
+            badge.className = `rounded-full px-3 py-2 text-xs ${ok ? 'bg-[#162233] text-[#b8cde0]' : 'bg-red-500/20 text-red-300'}`;
+        }
+
+        function statusName(status) { return status === 'Preparing (Partial)' ? 'Preparing' : (status || 'Pending'); }
+
+        function formatTimestamp(value) {
+            const date = new Date(value);
+            if (!Number.isNaN(date.getTime())) return date.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'short', timeStyle: 'short' });
+            return String(value || '');
+        }
+
+        function age(order) {
+            const nativeDate = new Date(order.timestamp);
+            if (!Number.isNaN(nativeDate.getTime())) return Math.max(0, Math.floor((Date.now() - nativeDate.getTime()) / 60000));
+            const match = String(order.timestamp || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}),?\s*(\d{1,2}):(\d{2}):(\d{2})\s*(am|pm)$/i);
+            if (!match) return 0;
+            let hour = Number(match[4]);
+            if (match[7].toLowerCase() === 'pm' && hour < 12) hour += 12;
+            if (match[7].toLowerCase() === 'am' && hour === 12) hour = 0;
+            const date = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]), hour, Number(match[5]), Number(match[6]));
+            return Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
+        }
+
+        function ageStyle(minutes) {
+            return minutes >= 20
+                ? 'text-red-300 bg-red-500/20 border-red-500/50'
+                : minutes >= 10
+                    ? 'text-sky-200 bg-sky-400/20 border-sky-400/50'
+                    : 'text-emerald-300 bg-emerald-500/20 border-emerald-500/50';
+        }
+
+        function safe(value) {
+            return String(value ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '\"': '&quot;' }[c]));
+        }
+
+        function renderOrders() { drawOrders(); }
+
+        function drawOrders() {
+            const query = document.getElementById('order-search').value.toLowerCase().trim();
+            const filter = document.getElementById('status-filter').value;
+            const active = currentOrders.filter(o => ACTIVE_STATUSES.includes(o.status));
+            document.getElementById('active-count').textContent = active.length;
+            const orders = currentOrders.filter(o => {
+                const status = statusName(o.status);
+                const matchesFilter = filter === 'active' ? ACTIVE_STATUSES.includes(o.status) : filter === 'all' || status === filter;
+                const text = `${o.id} ${o.table} ${o.customerName || ''} ${o.customerPhone || ''}`.toLowerCase();
+                return matchesFilter && text.includes(query);
+            });
+            const container = document.getElementById('kds-orders');
+            if (!orders.length) {
+                container.innerHTML = '<div class="col-span-full rounded-2xl border border-[#24364d] bg-[#162233]/60 py-16 text-center text-[#9cb8d1]"><i class="fa-solid fa-utensils mb-3 text-4xl"></i><p>No matching orders.</p></div>';
+                return;
+            }
+            container.innerHTML = orders.map(o => {
+                const minutes = age(o), status = statusName(o.status);
+                const options = ['Pending', 'Preparing', 'Ready', 'Completed'].map(s => `<option value="${s}" ${s === status ? 'selected' : ''}>${s}</option>`).join('');
+                const readyAction = status !== 'Completed' ? `<button onclick="notifyReady('${safe(o.id)}')" class="rounded-lg bg-[#2e7d67] px-2.5 py-1.5 text-xs font-bold hover:bg-[#38947b]"><i class="fa-brands fa-whatsapp"></i> Ready selected</button>` : '';
+                const gstRate = Number(gstRates[o.id] ?? 0);
+                const gstOptions = [0, 5, 12, 18, 28].map(rate => `<option value="${rate}" ${rate === gstRate ? 'selected' : ''}>GST ${rate}%</option>`).join('');
+                const billAction = status === 'Completed' ? `<button onclick="printEBill('${safe(o.id)}')" class="rounded-lg bg-[#385373] px-2.5 py-1.5 text-xs font-bold hover:bg-[#496b94]"><i class="fa-solid fa-file-pdf"></i> E-bill PDF</button>` : '';
+                const cancelAction = `<button onclick="cancelOrder('${safe(o.id)}')" class="rounded-lg bg-red-600/20 px-2.5 py-1.5 text-xs font-bold text-red-400 hover:bg-red-600/40">Cancel</button>`;
+                return `<article class="rounded-2xl border ${minutes >= 20 ? 'border-red-500/60' : minutes >= 10 ? 'border-sky-400/60' : 'border-[#2c435e]'} bg-[#162233] p-5 shadow-xl"><div class="mb-3 flex justify-between"><span class="rounded-full bg-[#8aaec7] px-3 py-1 text-xs font-bold text-[#0f1722]">Table #${safe(o.table)}</span><span class="rounded-full bg-[#8aaec7]/20 px-2.5 py-1 text-xs font-semibold text-[#d4e6f5]">${status}</span></div><div class="mb-3 flex justify-between"><b>${safe(o.customerName || 'Guest')}</b><span data-age="${safe(o.id)}" class="rounded-lg border px-2 py-1 text-xs font-bold ${ageStyle(minutes)}">${minutes} min</span></div>${o.notes ? `<div class="mb-3 rounded-xl border border-red-500/40 bg-red-500/10 p-2.5 text-xs text-red-300"><b>Note:</b> ${safe(o.notes)}</div>` : ''}<div class="mb-4 border-t border-[#24364d] pt-3"><p class="mb-2 text-xs font-semibold text-[#9cb8d1]">Tick items that are ready</p><ul class="space-y-1.5 text-sm">${(o.items || []).map((i, index) => `<li class="flex items-center justify-between rounded-lg bg-[#0f1722]/60 px-2.5 py-1.5"><label class="flex flex-1 cursor-pointer items-center gap-2"><input type="checkbox" class="ready-item-${safe(o.id)} h-4 w-4 accent-[#2e7d67]" data-item-index="${index}"><span>${safe(i.name)}</span></label><b class="text-[#c5dcf0]">x${safe(i.qty)}</b></li>`).join('')}</ul></div><div class="flex items-center justify-between border-t border-[#24364d] pt-3"><span class="text-sm font-bold">Total: <span class="text-[#c5dcf0]">₹${safe(o.total)}</span></span><div class="flex flex-wrap justify-end gap-2"><select onchange="setGstRate('${safe(o.id)}', this.value)" class="rounded-lg border border-[#2c435e] bg-[#0f1722] px-2 py-1.5 text-xs font-bold" aria-label="GST rate">${gstOptions}</select><select onchange="setOrderStatus('${safe(o.id)}', this.value)" class="rounded-lg border border-[#2c435e] bg-[#0f1722] px-2 py-1.5 text-xs font-bold">${options}</select>${readyAction}${billAction}${cancelAction}</div></div></article>`;
+            }).join('');
+        }
+
+        async function fetchOrders() {
+            try {
+                const r = await fetch('/api/orders', { cache: 'no-store' });
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                const data = await r.json();
+                const incoming = data.filter(o => !lastOrderIds.has(o.id) && o.status === 'Pending');
+                if (lastOrderIds.size && incoming.length) playAlert();
+                lastOrderIds = new Set(data.map(o => o.id));
+                currentOrders = Array.isArray(data) ? data : [];
+                setConnection(true);
+                document.getElementById('last-updated').textContent = new Date().toLocaleTimeString();
+                drawOrders();
+            } catch (err) {
+                console.error(err);
+                setConnection(false);
+            }
+        }
+
+        function updateTimers() {
+            currentOrders.forEach(order => {
+                const node = document.querySelector(`[data-age="${CSS.escape(order.id)}"]`);
+                if (!node) return;
+                const minutes = age(order);
+                node.textContent = `${minutes} min`;
+                node.className = `rounded-lg border px-2 py-1 text-xs font-bold ${ageStyle(minutes)}`;
+            });
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-button').innerHTML = soundEnabled ? '<i class="fa-solid fa-volume-high"></i> Sound on' : '<i class="fa-solid fa-volume-xmark"></i> Sound off';
+        }
+
+        function playAlert() {
+            if (!soundEnabled) return;
+            audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            oscillator.frequency.value = 880;
+            gain.gain.value = 0.08;
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.25);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+            else document.exitFullscreen?.();
+        }
+
+        function setGstRate(id, rate) {
+            gstRates[id] = Number(rate) || 0;
+            drawOrders();
+        }
+
+        async function setOrderStatus(id, status) {
+            const order = currentOrders.find(item => item.id === id);
+            if (!order) return;
+            try {
+                const response = await fetch(`/api/orders/${encodeURIComponent(id)}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                if (!response.ok) throw new Error('Status update failed');
+                order.status = status;
+                drawOrders();
+                if (status === 'Completed') printEBill(id);
+            } catch (error) {
+                setConnection(false);
+                alert('Could not update the order. Please try again.');
+            }
+        }
+
+        function printEBill(id) {
+            const order = currentOrders.find(item => item.id === id);
+            if (!order) return;
+            const billWindow = window.open('', '_blank', 'width=800,height=900');
+            if (!billWindow) return alert('Please allow pop-ups to generate the e-bill PDF.');
+            const itemRows = (order.items || []).map(item => {
+                const quantity = Number(item.qty) || 0;
+                const price = Number(item.price) || 0;
+                return `<tr><td>${safe(item.name)}</td><td class="number">${quantity}</td><td class="number">₹${price.toFixed(2)}</td><td class="number">₹${(price * quantity).toFixed(2)}</td></tr>`;
+            }).join('');
+            const subtotal = Number(order.total) || (order.items || []).reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 0), 0);
+            const gstRate = Number(gstRates[id] ?? 0);
+            const gstAmount = subtotal * gstRate / 100;
+            const billTotal = subtotal + gstAmount;
+            billWindow.document.write(`<!doctype html><html><head><title>E-bill ${safe(order.id)}</title><style>body{font-family:Arial,sans-serif;color:#1a2430;max-width:760px;margin:32px auto;padding:0 24px}h1{margin:0;color:#24364d;font-size:28px}.muted{color:#516274;font-size:13px}.header{display:flex;justify-content:space-between;border-bottom:2px solid #385373;padding-bottom:16px}.details{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0;font-size:14px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{padding:10px 8px;border-bottom:1px solid #d1dde8;text-align:left}th{background:#edf2f6}.number{text-align:right}.summary{text-align:right;margin-top:20px;line-height:1.8}.total{font-size:20px;font-weight:bold;text-align:right;margin-top:8px;border-top:2px solid #1a2430;padding-top:12px}.thanks{text-align:center;margin-top:48px;color:#516274}@media print{body{margin:0 auto}.no-print{display:none}}</style></head><body><div class="header"><div><h1>Aura Artisan Kitchen</h1><div class="muted">E-bill / Payment Receipt</div></div><div style="text-align:right"><b>${safe(order.id)}</b><br><span class="muted">${safe(new Date().toLocaleString('en-IN'))}</span></div></div><div class="details"><div><b>Customer:</b> ${safe(order.customerName || 'Guest')}</div><div><b>Table:</b> ${safe(order.table)}</div><div><b>Phone:</b> ${safe(order.customerPhone || '-')}</div><div><b>Status:</b> Completed</div></div><table><thead><tr><th>Item</th><th class="number">Qty</th><th class="number">Price</th><th class="number">Amount</th></tr></thead><tbody>${itemRows}</tbody></table><div class="summary"><div>Subtotal: ₹${subtotal.toFixed(2)}</div><div>GST (${gstRate}%): ₹${gstAmount.toFixed(2)}</div></div><div class="total">Grand Total: ₹${billTotal.toFixed(2)}</div><p class="thanks">Thank you for dining with Aura!</p><button class="no-print" onclick="window.print()">Print / Save as PDF</button><script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+            billWindow.document.close();
+        }
+
+        async function notifyReady(id) {
+            const order = currentOrders.find(item => item.id === id);
+            if (!order) return;
+            const selected = [...document.querySelectorAll(`.ready-item-${CSS.escape(id)}:checked`)].map(input => order.items[Number(input.dataset.itemIndex)]).filter(Boolean);
+            if (!selected.length) return alert('Please tick at least one ready item.');
+            const allReady = selected.length === (order.items || []).length;
+            const nextStatus = allReady ? 'Ready' : 'Preparing (Partial)';
+            try {
+                const response = await fetch(`/api/orders/${encodeURIComponent(id)}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: nextStatus })
+                });
+                if (!response.ok) throw new Error('Status update failed');
+                order.status = nextStatus;
+                drawOrders();
+
+                if (order.customerPhone) {
+                    const phone = order.customerPhone.replace(/[^0-9]/g, '');
+                    const customerName = order.customerName || 'Customer';
+                    const itemsList = selected.map(item => `• ${item.name} x${item.qty}`).join('\n');
+
+                    const rawMessage = `*🍕 Items Ready - Aura*\n\n` +
+                        `Hi *${customerName}*, these items from your order for *Table #${order.table}* are ready:\n\n` +
+                        `${itemsList}\n\n` +
+                        `Please collect them from the counter. Thank you!`;
+
+                    const message = encodeURIComponent(rawMessage);
+                    window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
+                }
+            } catch (error) {
+                setConnection(false);
+                alert('Could not update the ready items. Please try again.');
+            }
+        }
+
+        async function cancelOrder(id) {
+            if (!confirm(`Are you sure you want to cancel and delete order #${id}?`)) return;
+            try {
+                const response = await fetch(`/api/orders/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                if (!response.ok) throw new Error('Failed to delete order');
+                fetchOrders();
+            } catch (err) {
+                alert('Could not cancel the order. Please try again.');
+            }
+        }
+
+        function openManualOrderModal() {
+            const modal = document.getElementById('manual-order-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    document.getElementById('manual-table').focus();
+                    populateManualOrderDropdowns();
+                }, 100);
+            }
+        }
+
+        function addManualItemRow() {
+            const list = document.getElementById('manual-items-list');
+            const row = document.createElement('div');
+            row.className = 'flex gap-2 items-center manual-item-row';
+
+            const nameSelect = document.createElement('select');
+            nameSelect.className = 'flex-1 border border-[#2c435e] bg-[#0f1722] rounded-lg p-1.5 text-xs text-white m-name';
+            nameSelect.onchange = () => updatePriceFromSelection(nameSelect);
+
+            const priceInput = document.createElement('input');
+            priceInput.type = 'number';
+            priceInput.placeholder = 'Price';
+            priceInput.className = 'w-20 border border-[#2c435e] bg-[#0f1722] rounded-lg p-1.5 text-xs text-white m-price';
+
+            const qtyInput = document.createElement('input');
+            qtyInput.type = 'number';
+            qtyInput.placeholder = 'Qty';
+            qtyInput.className = 'w-16 border border-[#2c435e] bg-[#0f1722] rounded-lg p-1.5 text-xs text-white m-qty';
+            qtyInput.value = '1';
+
+            const removeBtn = document.createElement('button');
+            removeBtn.innerHTML = '<i class="fa-solid fa-times"></i>';
+            removeBtn.className = 'text-[#9cb8d1] hover:text-red-400 px-2';
+            removeBtn.onclick = () => row.remove();
+
+            nameSelect.innerHTML = '<option value="">Select Item</option>';
+            if (window.MENU_ITEMS) {
+                window.MENU_ITEMS.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item.name;
+                    opt.textContent = item.name;
+                    nameSelect.appendChild(opt);
+                });
+            }
+
+            row.appendChild(nameSelect);
+            row.appendChild(priceInput);
+            row.appendChild(qtyInput);
+            row.appendChild(removeBtn);
+            list.appendChild(row);
+        }
+
+        async function closeManualOrderModal() {
+            const modal = document.getElementById('manual-order-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        async function submitManualOrder() {
+            const table = document.getElementById('manual-table').value;
+            const name = document.getElementById('manual-name').value.trim();
+            const phone = document.getElementById('manual-phone').value.trim();
+
+            if (!table || !name) {
+                alert('Please enter Table number and Customer Name.');
+                return;
+            }
+
+            const itemRows = document.querySelectorAll('.manual-item-row');
+            const items = [];
+            let subtotal = 0;
+
+            itemRows.forEach(row => {
+                const itemName = row.querySelector('.m-name').value.trim();
+                const itemPrice = Number(row.querySelector('.m-price').value) || 0;
+                const itemQty = Number(row.querySelector('.m-qty').value) || 1;
+                if (itemName && itemPrice > 0) {
+                    items.push({ name: itemName, price: itemPrice, qty: itemQty });
+                    subtotal += itemPrice * itemQty;
+                }
+            });
+
+            if (items.length === 0) {
+                alert('Please add at least one item.');
+                return;
+            }
+
+            const newOrder = {
+                table: table,
+                items: items,
+                total: subtotal,
+                customerName: name,
+                customerPhone: phone || '',
+                notes: 'Manual / Walk-in Order'
+            };
+
+            try {
+                const response = await fetch('/order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newOrder)
+                });
+                if (!response.ok) throw new Error('Failed to create order');
+                const result = await response.json();
+                alert(`Walk-in order placed successfully! Order #${result.order.id}`);
+                closeManualOrderModal();
+                fetchOrders();
+            } catch (err) {
+                alert('Could not create the order. Please try again.');
+            }
+        }
+
+        function updatePriceFromSelection(selectElement) {
+            const row = selectElement.closest('.manual-item-row');
+            const priceInput = row.querySelector('.m-price');
+            const selectedItem = window.MENU_ITEMS?.find(i => i.name === selectElement.value);
+            if (selectedItem) {
+                priceInput.value = selectedItem.price;
+            } else {
+                priceInput.value = '';
+            }
+        }
+
+        function populateManualOrderDropdowns() {
+            const selects = document.querySelectorAll('.m-name');
+            selects.forEach(select => {
+                if (select.options.length <= 1) {
+                    if (window.MENU_ITEMS) {
+                        window.MENU_ITEMS.forEach(item => {
+                            const opt = document.createElement('option');
+                            opt.value = item.name;
+                            opt.textContent = item.name;
+                            select.appendChild(opt);
+                        });
+                    }
+                }
+            });
+        }
+
+        async function loadMenuAndPopulateItems() {
+            try {
+                const response = await fetch('/api/menu', { cache: 'no-store' });
+                const menu = await response.json();
+                const allItems = menu.flatMap(cat => cat.items || []);
+                window.MENU_ITEMS = allItems;
+            } catch (err) {
+                console.error('Failed to load menu:', err);
+            }
+        }
+    </script>
+
+    <!-- Manual Order Modal -->
+    <div id="manual-order-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 items-center justify-center p-4">
+        <div class="bg-[#162233] rounded-xl p-6 max-w-lg w-full border border-[#385373] max-h-[90vh] overflow-y-auto">
+            <h2 class="text-xl font-bold text-[#d4e6f5] mb-4">Create Walk-in / Manual Order</h2>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[#b8cde0] mb-1 text-xs">Table # / Type</label>
+                        <input type="text" id="manual-table" value="1" class="w-full border border-[#2c435e] bg-[#0f1722] rounded-lg p-2 text-sm text-white focus:border-[#8aaec7]" required>
+                    </div>
+                    <div>
+                        <label class="block text-[#b8cde0] mb-1 text-xs">Customer Name</label>
+                        <input type="text" id="manual-name" value="Walk-in Guest" class="w-full border border-[#2c435e] bg-[#0f1722] rounded-lg p-2 text-sm text-white focus:border-[#8aaec7]" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[#b8cde0] mb-1 text-xs">Phone (Optional)</label>
+                    <input type="tel" id="manual-phone" class="w-full border border-[#2c435e] bg-[#0f1722] rounded-lg p-2 text-sm text-white focus:border-[#8aaec7]">
+                </div>
+                <div class="border-t border-[#24364d] pt-3">
+                    <label class="block text-[#b8cde0] mb-2 font-semibold text-xs">Order Items</label>
+                    <div id="manual-items-list" class="space-y-2 mb-2">
+                        <div class="flex gap-2 items-center manual-item-row">
+                            <select class="flex-1 border border-[#2c435e] bg-[#0f1722] rounded-lg p-1.5 text-xs text-white m-name" onchange="updatePriceFromSelection(this)">
+                                <option value="">Select Item</option>
+                            </select>
+                            <input type="number" placeholder="Price" class="w-20 border border-[#2c435e] bg-[#0f1722] rounded-lg p-1.5 text-xs text-white m-price">
+                            <input type="number" placeholder="Qty" class="w-16 border border-[#2c435e] bg-[#0f1722] rounded-lg p-1.5 text-xs text-white m-qty" value="1">
+                            <button onclick="this.parentElement.remove()" class="text-[#9cb8d1] hover:text-red-400 px-2"><i class="fa-solid fa-times"></i></button>
+                        </div>
+                    </div>
+                    <button onclick="addManualItemRow()" class="text-xs text-[#c5dcf0] font-bold hover:underline">+ Add another item</button>
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button onclick="closeManualOrderModal()" class="flex-1 bg-[#24364d] text-white px-4 py-2 rounded-lg font-bold hover:bg-[#2f4966]">Cancel</button>
+                <button onclick="submitManualOrder()" class="flex-1 bg-[#2e7d67] text-white px-4 py-2 rounded-lg font-bold hover:bg-[#38947b]">Place Order</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
